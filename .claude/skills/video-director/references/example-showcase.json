@@ -1,0 +1,440 @@
+{
+ "schema": 1,
+ "projectId": "example",
+ "version": 1,
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "video": "work/video-01.mp4",
+ "voice": "work/voice-enhanced.wav",
+ "matteDir": "work/matte/full",
+ "srcDuration": 14.0,
+ "freezeSec": 1.0,
+ "lastFrame": "work/last.jpg",
+ "colors": {
+  "accent": "#8D263E",
+  "dark": "#191919",
+  "light": "#F7F5F2"
+ },
+ "fonts": {
+  "display": "Inter Tight",
+  "text": "Noto Sans"
+ },
+ "zoom": [
+  {
+   "t": 0,
+   "zoom": 1.3,
+   "ax": 0.5,
+   "ay": 0.3,
+   "move": "cut",
+   "dur": 0.9
+  },
+  {
+   "t": 2.4,
+   "zoom": 1.0,
+   "ax": 0.5,
+   "ay": 0.3,
+   "move": "ease",
+   "dur": 0.35
+  },
+  {
+   "t": 8.05,
+   "zoom": 1.2,
+   "ax": 0.52,
+   "ay": 0.34,
+   "move": "cut",
+   "dur": 0.9
+  },
+  {
+   "t": 9.1,
+   "zoom": 1.0,
+   "ax": 0.5,
+   "ay": 0.32,
+   "move": "cut",
+   "dur": 0.9
+  }
+ ],
+ "effects": [
+  {
+   "type": "poster",
+   "behind": false,
+   "bg": "shade-top",
+   "exit": "up",
+   "maxWidth": 0.74,
+   "start": 0.3,
+   "end": 2.2,
+   "anchorY": 0.17,
+   "items": [
+    {
+     "text": "бүгін",
+     "role": "label",
+     "size": 0.045,
+     "at": 0.35,
+     "color": "milk",
+     "anim": "word",
+     "words": [
+      0.35
+     ]
+    },
+    {
+     "text": "телефоннан монтаж",
+     "role": "italic",
+     "size": 0.1,
+     "at": 0.7,
+     "color": "milk",
+     "anim": "word",
+     "words": [
+      0.7,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "type": "poster",
+   "behind": true,
+   "bg": "shade-top",
+   "exit": "up",
+   "maxWidth": 0.74,
+   "start": 2.25,
+   "end": 4.6,
+   "anchorY": 0.165,
+   "items": [
+    {
+     "text": "ҮШ",
+     "role": "sans",
+     "size": 0.24,
+     "at": 2.3,
+     "color": "pink",
+     "anim": "stagger"
+    },
+    {
+     "text": "ҚАДАМ",
+     "role": "sans",
+     "size": 0.16,
+     "at": 2.7,
+     "color": "pink",
+     "anim": "stagger"
+    },
+    {
+     "text": "бәрі оңай",
+     "role": "script",
+     "size": 0.07,
+     "at": 3.6,
+     "color": "milk",
+     "anim": "word",
+     "words": [
+      3.6,
+      4.0
+     ],
+     "y": 0.575,
+     "front": true,
+     "rotate": -3
+    }
+   ]
+  },
+  {
+   "type": "background",
+   "start": 4.7,
+   "end": 8.0,
+   "color": "#191919",
+   "texture": true,
+   "wipe": "up",
+   "wipeAt": 4.72,
+   "wipeDur": 0.4,
+   "compare": [
+    5.6,
+    6.9
+   ],
+   "fadeOut": 0.35
+  },
+  {
+   "type": "poster",
+   "behind": true,
+   "bg": "none",
+   "exit": "up",
+   "maxWidth": 0.74,
+   "start": 4.72,
+   "end": 6.9,
+   "anchorY": 0.17,
+   "items": [
+    {
+     "text": "ФОН",
+     "role": "sans",
+     "size": 0.22,
+     "at": 4.75,
+     "color": "pink",
+     "anim": "stagger"
+    },
+    {
+     "text": "ауыстыру",
+     "role": "script",
+     "size": 0.1,
+     "at": 5.1,
+     "color": "milk",
+     "anim": "script",
+     "dx": 0.1,
+     "rotate": -5
+    }
+   ]
+  },
+  {
+   "type": "contour",
+   "start": 7.0,
+   "drawDur": 0.7,
+   "end": 7.95,
+   "width": 7,
+   "fromDeg": 296,
+   "cx": 540,
+   "cy": 900
+  },
+  {
+   "type": "poster",
+   "behind": true,
+   "bg": "none",
+   "exit": "up",
+   "maxWidth": 0.74,
+   "start": 6.95,
+   "end": 8.0,
+   "anchorY": 0.17,
+   "items": [
+    {
+     "text": "ақ контур",
+     "role": "italic",
+     "size": 0.13,
+     "at": 7.0,
+     "color": "milk",
+     "anim": "script"
+    }
+   ]
+  },
+  {
+   "type": "label",
+   "start": 8.05,
+   "end": 9.05,
+   "y": 1330,
+   "x": 470,
+   "size": 56,
+   "words": [
+    {
+     "text": "Автоматты",
+     "at": 8.1
+    },
+    {
+     "text": "субтитр",
+     "at": 8.6
+    }
+   ],
+   "underlineWord": 1,
+   "underlineAt": 8.65,
+   "icon": "cc",
+   "iconAt": 8.65
+  },
+  {
+   "type": "transition",
+   "start": 9.0,
+   "end": 9.3,
+   "style": "whip"
+  },
+  {
+   "type": "poster",
+   "behind": false,
+   "bg": "texture",
+   "exit": "up",
+   "maxWidth": 0.74,
+   "start": 9.1,
+   "end": 10.85,
+   "anchorY": 0.46,
+   "items": [
+    {
+     "text": "МӘТІН",
+     "role": "sans",
+     "size": 0.3,
+     "at": 9.15,
+     "color": "pink",
+     "anim": "stagger"
+    },
+    {
+     "text": "анимациясы",
+     "role": "italic",
+     "size": 0.15,
+     "at": 9.7,
+     "color": "milk",
+     "anim": "script",
+     "rotate": -3
+    }
+   ]
+  },
+  {
+   "type": "transition",
+   "start": 10.8,
+   "end": 11.4,
+   "style": "type",
+   "text": "НӘТИЖЕ"
+  },
+  {
+   "type": "poster",
+   "behind": false,
+   "bg": "shade-bottom",
+   "exit": "fade",
+   "maxWidth": 0.74,
+   "start": 11.35,
+   "end": 15.0,
+   "anchorY": 0.66,
+   "items": [
+    {
+     "text": "ұнаса",
+     "role": "label",
+     "size": 0.042,
+     "at": 11.4,
+     "color": "milk",
+     "anim": "word",
+     "words": [
+      11.4
+     ]
+    },
+    {
+     "text": "ЖАЗЫЛЫҢЫЗ",
+     "role": "sans",
+     "size": 0.11,
+     "at": 12.0,
+     "color": "pink",
+     "anim": "stagger"
+    },
+    {
+     "text": "рахмет",
+     "role": "italic",
+     "size": 0.16,
+     "at": 12.9,
+     "color": "milk",
+     "anim": "script"
+    }
+   ]
+  }
+ ],
+ "captions": [],
+ "sfx": [
+  {
+   "t": 0.33,
+   "kind": "reveal",
+   "gain": 0.33
+  },
+  {
+   "t": 2.28,
+   "kind": "whoosh",
+   "gain": 0.48
+  },
+  {
+   "t": 2.7,
+   "kind": "impact",
+   "gain": 0.4
+  },
+  {
+   "t": 3.6,
+   "kind": "tonal",
+   "gain": 0.33
+  },
+  {
+   "t": 4.72,
+   "kind": "swipe",
+   "gain": 0.45
+  },
+  {
+   "t": 7.0,
+   "kind": "trace",
+   "gain": 0.39
+  },
+  {
+   "t": 8.1,
+   "kind": "click",
+   "gain": 0.42
+  },
+  {
+   "t": 9.0,
+   "kind": "swipe",
+   "gain": 0.42
+  },
+  {
+   "t": 9.15,
+   "kind": "whoosh",
+   "gain": 0.48
+  },
+  {
+   "t": 10.82,
+   "kind": "whoosh",
+   "gain": 0.5
+  },
+  {
+   "t": 12.0,
+   "kind": "impact",
+   "gain": 0.45
+  },
+  {
+   "t": 12.9,
+   "kind": "tonal",
+   "gain": 0.36
+  }
+ ],
+ "shots": [
+  {
+   "start": 0,
+   "end": 2.25,
+   "keyT": 1.6,
+   "screen": "бетке жақын план 130%, жоғарыда көлеңке, «БҮГІН» + курсив «телефоннан монтаж»",
+   "spoken": "Бүгін телефоннан монтаж",
+   "text": "0.35 с · 0.70 с",
+   "inside": "0.33 reveal",
+   "transition": "2.05–2.40 кең планға"
+  },
+  {
+   "start": 2.25,
+   "end": 4.7,
+   "keyT": 4.2,
+   "screen": "бастың артында қызғылт ҮШ / ҚАДАМ, кеудеде қолжазба «бәрі оңай»",
+   "spoken": "үш қадаммен жасаймыз, бәрі оңай",
+   "text": "2.30 · 2.70 · 3.60 с",
+   "inside": "whoosh · impact · tonal",
+   "transition": "фон ауысады"
+  },
+  {
+   "start": 4.7,
+   "end": 8.05,
+   "keyT": 6.3,
+   "screen": "графит фон төменнен жоғары, «до/после» бөлгіш, ФОН / ауыстыру, сосын ақ контур",
+   "spoken": "фонды ауыстырамыз, ақ контур қосамыз",
+   "text": "4.75 · 5.10 · 7.00 с",
+   "inside": "swipe · trace",
+   "transition": "фон төмен кетеді"
+  },
+  {
+   "start": 8.05,
+   "end": 9.1,
+   "keyT": 8.9,
+   "screen": "жақын план, төменде «Автоматты субтитр» + CC",
+   "spoken": "автоматты субтитр",
+   "text": "8.10 · 8.60 с",
+   "inside": "click",
+   "transition": "whip"
+  },
+  {
+   "start": 9.1,
+   "end": 11.35,
+   "keyT": 10.4,
+   "screen": "толық экранды графит карточка МӘТІН + курсив, сосын «НӘТИЖЕ» панелі",
+   "spoken": "мәтін анимациясы",
+   "text": "9.15 · 9.70 с",
+   "inside": "whoosh",
+   "transition": "панель"
+  },
+  {
+   "start": 11.35,
+   "end": 15.0,
+   "keyT": 14.5,
+   "screen": "төменде көлеңке: ҰНАСА / ЖАЗЫЛЫҢЫЗ / рахмет, соңғы кадр 1 с тоқтайды",
+   "spoken": "ұнаса, жазылыңыз, рахмет",
+   "text": "11.40 · 12.00 · 12.90 с",
+   "inside": "impact · tonal",
+   "transition": "соңы"
+  }
+ ]
+}
