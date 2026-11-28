@@ -53,6 +53,21 @@ export const EffectSchema = z.discriminatedUnion("type", [
       y: z.number().optional(), front: z.boolean().optional(), rotate: z.number().optional(), dx: z.number().optional(), underline: z.boolean().optional(),
     })).min(1).max(5),
   }),
+  /**
+   * Free text block (brief-driven minimal titles): lines of words, each word appears at its spoken time with a soft
+   * fade-up (fadeIn s). x/y = top-left (align left) or top-centre (align center) in px. Colors: palette name or hex;
+   * `accent` words take accentColor. shade = soft dark pad under the text only (for busy backgrounds).
+   * Optional connector: a thin line/arrow drawn from (x1,y1) to (x2,y2) starting at `at`.
+   */
+  z.object({
+    type: z.literal("text"), start: T, end: T, x: Px, y: Px, align: z.enum(["left", "center"]).default("left"),
+    size: Px.default(64), weight: z.number().default(600), lineHeight: z.number().default(1.18), color: z.string().default("#2B2B2B"), accentColor: z.string().default("#7A2E45"),
+    shade: z.boolean().default(false), fadeIn: z.number().min(0.05).max(0.6).default(0.2), fadeOut: z.number().min(0.05).max(0.6).default(0.2),
+    lines: z.array(z.array(z.object({ text: z.string(), at: T, accent: z.boolean().optional() })).min(1)).min(1).max(4),
+    connector: z.object({ x1: Px, y1: Px, x2: Px, y2: Px, at: T, dur: z.number().positive().default(0.3), arrow: z.boolean().default(true), color: z.string().optional() }).optional(),
+    /** Small caption-like role (name title) — not counted as a "main text" in checks. */
+    minor: z.boolean().default(false),
+  }),
   /** Transitions: whip (fast horizontal blur pan), type (graphite panel with a huge word sweeps across), flash (white flash). */
   z.object({ type: z.literal("transition"), start: T, end: T, style: z.enum(["whip", "type", "flash"]), text: z.string().optional() }),
   /** Split screen: graphite panel on top, the person slides into the lower part. */
@@ -122,6 +137,10 @@ export function showcaseChecks(s: Showcase): string[] {
   const texts: Array<{ a: number; b: number; what: string }> = [];
   for (const e of s.effects) {
     if (e.end > dur + 0.01) out.push(`${e.type} заканчивается после конца видео (${e.end} > ${dur.toFixed(2)})`);
+    if (e.type === "text") {
+      texts.push({ a: e.start, b: e.end, what: e.lines.map((l) => l.map((w) => w.text).join(" ")).join(" / ") });
+      if (e.y < 0.115 * 1920 - 1) out.push(`«text» выше безопасной зоны (y=${e.y})`);
+    }
     if (e.type === "poster") texts.push({ a: e.start, b: e.end, what: e.items.map((x) => x.text).join(" ") });
     if (e.type === "label" || e.type === "plate" || e.type === "comment") texts.push({ a: e.start, b: e.end, what: e.type === "label" ? e.words.map((w) => w.text).join(" ") : e.type === "plate" ? e.text : e.cta });
     if ((e.type === "label" || e.type === "plate") && (e.y < 0.115 * 1920 || e.y > 0.77 * 1920)) out.push(`«${e.type}» вне безопасной зоны по высоте (y=${e.y})`);

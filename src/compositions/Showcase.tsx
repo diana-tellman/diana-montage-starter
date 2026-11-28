@@ -427,6 +427,44 @@ export const splitShift = (effects: Effect[], t: number) => {
   return H * (s.panel - 0.18) * Math.min(ease((t - s.start) / 0.35), smooth((s.end - t) / 0.3));
 };
 
+/** Free text block: per-word soft fade-up at spoken time; optional soft shade under the text and a drawn connector. */
+const TextBlock: React.FC<{ e: Extract<Effect, { type: "text" }>; t: number; spec: Spec }> = ({ e, t, spec }) => {
+  const out = smooth((e.end - t) / e.fadeOut);
+  const first = Math.min(...e.lines.flat().map((w) => w.at));
+  const shadeK = Math.min(ease((t - first) / e.fadeIn), out);
+  const lh = e.size * e.lineHeight;
+  const c = e.connector;
+  const ck = c ? ease((t - c.at) / c.dur) : 0;
+  const cc = c?.color ?? e.accentColor;
+  const ang = c ? Math.atan2(c.y2 - c.y1, c.x2 - c.x1) : 0;
+  const ex = c ? c.x1 + (c.x2 - c.x1) * ck : 0;
+  const ey = c ? c.y1 + (c.y2 - c.y1) * ck : 0;
+  const ah = 22;
+  return (
+    <AbsoluteFill style={{ opacity: out }}>
+      {e.shade ? (
+        <div style={{ position: "absolute", left: (e.align === "left" ? e.x : e.x - 460) - 70, top: e.y - 60, width: 1060, height: lh * e.lines.length + 120, opacity: shadeK * 0.9, background: "radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.32) 45%, rgba(0,0,0,0) 72%)" }} />
+      ) : null}
+      {c && ck > 0 ? (
+        <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
+          <line x1={c.x1} y1={c.y1} x2={ex} y2={ey} stroke={cc} strokeWidth={5} strokeLinecap="round" />
+          {c.arrow && ck > 0.85 ? (
+            <polyline points={`${c.x2 - ah * Math.cos(ang - 0.5)},${c.y2 - ah * Math.sin(ang - 0.5)} ${c.x2},${c.y2} ${c.x2 - ah * Math.cos(ang + 0.5)},${c.y2 - ah * Math.sin(ang + 0.5)}`} fill="none" stroke={cc} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={ease((ck - 0.85) / 0.15)} />
+          ) : null}
+        </svg>
+      ) : null}
+      {e.lines.map((line, li) => (
+        <div key={li} style={{ position: "absolute", left: e.align === "left" ? e.x : e.x - W / 2, width: e.align === "left" ? W - e.x : W, top: e.y + li * lh, height: lh, display: "flex", justifyContent: e.align === "left" ? "flex-start" : "center", alignItems: "center", whiteSpace: "nowrap", fontFamily: `"${spec.fonts.text}"`, fontWeight: e.weight, fontSize: e.size, lineHeight: 1, letterSpacing: "-0.005em" }}>
+          {line.map((w, i) => {
+            const k = ease((t - w.at) / e.fadeIn);
+            return <span key={i} style={{ display: "inline-block", marginRight: i < line.length - 1 ? "0.26em" : 0, opacity: k, transform: `translateY(${(1 - k) * e.size * 0.18}px)`, color: w.accent ? e.accentColor : e.color, textShadow: e.shade ? "0 2px 10px rgba(0,0,0,0.35)" : "none" }}>{w.text}</span>;
+          })}
+        </div>
+      ))}
+    </AbsoluteFill>
+  );
+};
+
 // ---------------- main ----------------
 export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides }) => {
   useFonts(spec);
@@ -444,6 +482,7 @@ export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides })
   const needMatte = (under.length > 0 || behindFx.length > 0) && matteFrames > 0;
   const posters = spec.effects.filter((e): e is Extract<Effect, { type: "poster" }> => e.type === "poster" && near(e));
   const over = spec.effects.filter((e) => active(e) && (e.type === "label" || e.type === "schema" || e.type === "timeline" || e.type === "plate" || e.type === "comment"));
+  const texts = spec.effects.filter((e): e is Extract<Effect, { type: "text" }> => e.type === "text" && near(e));
   const transitions = spec.effects.filter((e): e is Extract<Effect, { type: "transition" }> => e.type === "transition" && active(e));
   const splits = spec.effects.filter((e): e is Extract<Effect, { type: "split" }> => e.type === "split" && near(e));
   const mono = spec.effects.some((e) => (e.type === "mono" || (e.type === "poster" && e.bg === "mono")) && active(e));
@@ -470,6 +509,7 @@ export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides })
       {over.map((e, i) =>
         e.type === "label" ? <Label key={i} e={e} t={t} spec={spec} /> : e.type === "schema" ? <Schema key={i} e={e} t={t} spec={spec} /> : e.type === "timeline" ? <Timeline key={i} e={e} t={t} spec={spec} /> : e.type === "plate" ? <Plate key={i} e={e} t={t} spec={spec} /> : e.type === "comment" ? <Comment key={i} e={e} t={t} spec={spec} /> : null,
       )}
+      {texts.map((e, i) => <TextBlock key={`tx${i}`} e={e} t={t} spec={spec} />)}
       {transitions.map((e, i) => <Transition key={`tr${i}`} e={e} t={t} />)}
       {cap ? (
         <>

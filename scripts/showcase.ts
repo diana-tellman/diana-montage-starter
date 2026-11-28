@@ -115,6 +115,7 @@ main(async () => {
       else if (e.type === "contour") tracks.push({ track: "V4 силуэт", a: e.start, b: e.end, what: `ақ контур ${e.width}px, сызылуы ${e.drawDur}с` });
       else if (e.type === "behind") tracks.push({ track: "V3 мәтін артта", a: e.start, b: e.end, what: `«${e.text}» ${e.size}px ${e.anim}` });
       else if (e.type === "label") tracks.push({ track: "T субтитр/жазу", a: e.start, b: e.end, what: e.words.map((w) => `${w.text}@${w.at}`).join(" ") + (e.icon ? ` · иконка ${e.icon}` : "") });
+      else if (e.type === "text") tracks.push({ track: e.minor ? "T титр" : "V5 мәтін алдында", a: Math.min(...e.lines.flat().map((w) => w.at)), b: e.end, what: `${e.lines.map((l) => l.map((w) => (w.accent ? `*${w.text}*` : w.text) + `@${w.at}`).join(" ")).join(" / ")} · ${spec.fonts.text} ${e.weight} · ${e.size}px · ${e.color}${e.shade ? " · жұмсақ төсем" : ""} · пайда болу ${e.fadeIn}с${e.connector ? " · бағыттауыш" : ""}` });
       else if (e.type === "transition") tracks.push({ track: "V6 ауысу", a: e.start, b: e.end, what: `${e.style}${e.text ? ` «${e.text}»` : ""}` });
       else if (e.type === "split") tracks.push({ track: "V2 фон", a: e.start, b: e.end, what: `экран бөлінеді: жоғарыда графит панель ${Math.round(e.panel * 100)}%` });
       else if (e.type === "mono") tracks.push({ track: "V1 камера", a: e.start, b: e.end, what: "ақ-қара" });
