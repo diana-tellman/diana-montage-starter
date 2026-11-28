@@ -67,7 +67,7 @@
 Әр иконка, сызба және дыбыс эффекті дәл сол сөз айтылған сәтте шығады. Мәтін бетіңді жаппайды, Instagram батырмаларының астына түспейді, қазақ әріптері (Ә Ғ Қ Ң Ө Ұ Ү Һ І) дұрыс көрінеді. Музыка болса, сөйлеген кезде өзі бәсеңдейді.
 
 ## 1. Дайындық (бір рет)
-1. Мына сілтемені аш: https://github.com/nesibelinurlanqyzy/diana-montage-starter
+1. Мына сілтемені аш: https://github.com/diana-tellman/diana-montage-starter
    **Use this template → Create a new repository** → Owner: өз аккаунтың → Repository name: `my-montage` → **Private** → **Create repository**.
 2. Claude қосымшасы → **Code** → GitHub-ты қос → `my-montage` репозиторийіңе рұқсат бер.
 3. **Орта (среда) құр:** жаңа сессия ашқанда **Выберите среду → + Создать среду**:
