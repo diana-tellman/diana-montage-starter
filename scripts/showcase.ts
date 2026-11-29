@@ -213,7 +213,7 @@ main(async () => {
     const renderSec = (Date.now() - t0) / 1000;
     writeFileSync(join(p.output, "render.json"), JSON.stringify({ kind: "showcase", version: spec.version, hash: showcaseHash(spec), renderedAt: new Date().toISOString(), renderSec }, null, 2));
     let project = loadProject(id);
-    for (const s of ["storyboard_draft", "approved", "rendered"] as const) if (canTransition(project.mode, project.status, s)) project = transition(project, s, `showcase v${spec.version}`);
+    for (const s of ["analyzed", "storyboard_draft", "approved", "rendered"] as const) if (canTransition(project.mode, project.status, s)) project = transition(project, s, `showcase v${spec.version}`);
     saveProject(project);
     out({ final, version: spec.version, renderSec: Math.round(renderSec), sizeMb: +(statSync(final).size / 1e6).toFixed(1) });
     return;
