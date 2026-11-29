@@ -45,6 +45,10 @@ const Icon: React.FC<{ name: string; size: number; color: string; stroke?: numbe
       {name === "T" ? <path d="M5 5h14M12 5v14M9 19h6" {...p} /> : null}
       {name === "play" ? (<><rect x="2.5" y="4" width="19" height="16" rx="3" {...p} /><path d="M10 8.5v7l6-3.5z" {...p} fill={color} /></>) : null}
       {name === "wave" ? <path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0" {...p} /> : null}
+      {name === "person" ? (<><circle cx="12" cy="8" r="3.6" {...p} fill={color} fillOpacity={0.25} /><path d="M4.5 20.5c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7" {...p} fill={color} fillOpacity={0.25} /><rect x="2" y="2" width="20" height="20" rx="3" {...p} strokeDasharray="3 2.6" strokeWidth={stroke * 0.7} /></>) : null}
+      {name === "contour" ? (<><circle cx="12" cy="8" r="3.4" {...p} /><path d="M5 20.5c0-4 3.1-6.6 7-6.6s7 2.6 7 6.6" {...p} /><circle cx="12" cy="8" r="5.6" {...p} strokeWidth={stroke * 0.6} /><path d="M2.6 21c0-5.6 4.2-9.1 9.4-9.1s9.4 3.5 9.4 9.1" {...p} strokeWidth={stroke * 0.6} /></>) : null}
+      {name === "cc" ? (<><rect x="2.5" y="5" width="19" height="14" rx="3" {...p} /><path d="M10.2 10.2a2.4 2.4 0 1 0 0 3.6M17.2 10.2a2.4 2.4 0 1 0 0 3.6" {...p} /></>) : null}
+      {name === "chart" ? (<><path d="M3 20h18" {...p} /><rect x="5" y="12" width="3" height="6" rx="0.8" {...p} /><rect x="10.5" y="8" width="3" height="10" rx="0.8" {...p} /><rect x="16" y="4" width="3" height="14" rx="0.8" {...p} fill={color} fillOpacity={0.3} /></>) : null}
       {name === "cut" ? (<><circle cx="6" cy="7" r="3" {...p} /><circle cx="6" cy="17" r="3" {...p} /><path d="M8.5 8.5L20 18M8.5 15.5L20 6" {...p} /></>) : null}
     </svg>
   );
@@ -268,7 +272,7 @@ const Comment: React.FC<{ e: Extract<Effect, { type: "comment" }>; t: number; sp
   return (
     <>
       <Shade y={e.y - 40} o={k} />
-      <div style={{ position: "absolute", left: x0, top: e.y - 175, width: w, textAlign: "left", opacity: ctaK, transform: `translateY(${(1 - ctaK) * 16}px)`, fontFamily: spec.fonts.display, fontWeight: 800, fontSize: 58, lineHeight: 1.1, color: spec.colors.light, textShadow: "0 3px 16px rgba(0,0,0,0.5)" }}>
+      <div style={{ position: "absolute", left: x0, bottom: H - (e.y - 70), width: w, textAlign: "left", opacity: ctaK, transform: `translateY(${(1 - ctaK) * 16}px)`, fontFamily: spec.fonts.display, fontWeight: 800, fontSize: 58, lineHeight: 1.1, color: spec.colors.light, textShadow: "0 3px 16px rgba(0,0,0,0.5)" }}>
         {pre}<span style={{ color: spec.colors.light, background: spec.colors.accent, borderRadius: 12, padding: "0 8px" }}>{e.ctaAccent}</span>{post.split(" ")[0]}
         <br />
         {post.split(" ").slice(1).join(" ")}
@@ -427,6 +431,112 @@ export const splitShift = (effects: Effect[], t: number) => {
   return H * (s.panel - 0.18) * Math.min(ease((t - s.start) / 0.35), smooth((s.end - t) / 0.3));
 };
 
+// ---------------- face-tracked tag, full-screen gather, word captions ----------------
+type TagE = Extract<Effect, { type: "tag" }>;
+/** Face box at t (linear between track samples). */
+const trackAt = (tr: TagE["track"], t: number) => {
+  if (t <= tr[0]!.t) return tr[0]!;
+  for (let i = 1; i < tr.length; i++) {
+    const a = tr[i - 1]!, b = tr[i]!;
+    if (t <= b.t) { const k = (t - a.t) / Math.max(1e-6, b.t - a.t); return { t, x0: a.x0 + (b.x0 - a.x0) * k, x1: a.x1 + (b.x1 - a.x1) * k, cy: a.cy + (b.cy - a.cy) * k }; }
+  }
+  return tr[tr.length - 1]!;
+};
+/** Drawn in screen space: face box mapped through the camera zoom, pill kept inside the frame. */
+const Tag: React.FC<{ e: TagE; t: number; spec: Spec; cam: { zoom: number; ox: number; oy: number } }> = ({ e, t, spec, cam }) => {
+  const k = ease((t - e.start) / 0.3);
+  const o = smooth((e.end - t) / 0.22);
+  const f = trackAt(e.track, t);
+  const mx = (x: number) => cam.ox + (x - cam.ox) * cam.zoom;
+  const right = e.side === "right";
+  const fs = 44;
+  const estW = 14 + (e.icon ? 76 : 0) + (e.num ? fs * 0.6 * 2.2 + 14 : 0) + e.text.length * fs * 0.6 + 24;
+  const x = right ? Math.min(mx(f.x1) + e.gap, W - 24 - estW) : Math.max(mx(f.x0) - e.gap, 24 + estW);
+  const y = cam.oy + (f.cy - cam.oy) * cam.zoom + e.dy;
+  return (
+    <div style={{ position: "absolute", left: right ? x : undefined, right: right ? undefined : W - x, top: y - 46, height: 92, display: "flex", alignItems: "center", flexDirection: right ? "row" : "row-reverse", opacity: o * k, transform: `translateX(${(1 - k) * (right ? -30 : 30)}px)` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 24px 12px 14px", borderRadius: 46, background: "rgba(25,25,25,0.78)", border: "1.5px solid rgba(247,245,242,0.22)", boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
+        {e.icon ? <div style={{ width: 62, height: 62, borderRadius: 31, background: spec.colors.accent, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${0.5 + 0.5 * ease((t - e.start - 0.08) / 0.3)})` }}><Icon name={e.icon} size={38} color={spec.colors.light} stroke={2.2} /></div> : null}
+        {e.num ? <div style={{ fontFamily: '"Inter Tight"', fontWeight: 700, fontSize: fs * 0.6, letterSpacing: "0.12em", color: "#D9A3B1" }}>{e.num}</div> : null}
+        <div style={{ fontFamily: spec.fonts.text, fontWeight: 700, fontSize: fs, color: spec.colors.light, whiteSpace: "nowrap" }}>{e.text}</div>
+      </div>
+    </div>
+  );
+};
+
+const Gather: React.FC<{ e: Extract<Effect, { type: "gather" }>; t: number; spec: Spec }> = ({ e, t, spec }) => {
+  const inK = ease((t - e.start) / 0.3);
+  const outK = smooth((e.end - t) / 0.3);
+  const n = e.items.length;
+  const cx = W / 2, cy = 0.35 * H, R = 300, node = 116;
+  const m = smooth((t - e.mergeAt) / 0.55);
+  const cK = ease((t - e.centerAt) / 0.35);
+  const pulse = 1 + 0.08 * Math.sin(clamp01((t - e.mergeAt - 0.35) / 0.4) * Math.PI);
+  const subK = e.subAt !== undefined ? smooth((t - e.subAt) / 0.5) : 0;
+  return (
+    <AbsoluteFill style={{ opacity: Math.min(inK, outK) }}>
+      <AbsoluteFill style={{ ...textureBg() }} />
+      <div style={{ position: "absolute", left: cx - 380, top: cy - 380, width: 760, height: 760, borderRadius: 380, background: `radial-gradient(circle, ${spec.colors.accent}55 0%, rgba(0,0,0,0) 65%)`, opacity: cK }} />
+      <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, opacity: cK * (1 - m) }}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(247,245,242,0.18)" strokeWidth={2} strokeDasharray="6 10" />
+      </svg>
+      {e.items.map((it, i) => {
+        const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+        const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        const k = ease((t - it.at) / 0.28);
+        const mi = smooth((t - e.mergeAt - (i % 4) * 0.04) / 0.5);
+        const px = x + (cx - x) * mi, py = y + (cy - y) * mi;
+        const sc = (0.6 + 0.4 * k) * (1 - 0.7 * mi);
+        const acc = i % 2 === 0;
+        return (
+          <div key={i} style={{ position: "absolute", left: px - 120, top: py - node / 2, width: 240, opacity: k * (1 - smooth((mi - 0.7) / 0.3)), transform: `scale(${sc})`, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div style={{ width: node, height: node, borderRadius: node / 2, background: acc ? spec.colors.accent : "rgba(247,245,242,0.95)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 30px rgba(0,0,0,0.4)" }}>
+              <Icon name={it.icon} size={64} color={acc ? spec.colors.light : spec.colors.accent} stroke={2.1} />
+            </div>
+            <div style={{ marginTop: 8, fontFamily: spec.fonts.text, fontWeight: 700, fontSize: 34, color: spec.colors.light, whiteSpace: "nowrap", opacity: 1 - mi }}>{it.label}</div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: cx - 180, top: cy - 85, width: 360, height: 170, borderRadius: 85, background: spec.colors.accent, boxShadow: `0 0 ${60 * m}px ${spec.colors.accent}, 0 20px 50px rgba(0,0,0,0.45)`, display: "flex", alignItems: "center", justifyContent: "center", opacity: cK, transform: `scale(${(0.6 + 0.4 * cK) * pulse * (1 - 0.25 * (1 - m) * (cK < 1 ? 0 : 1) * 0)})`, zIndex: 2 }}>
+        <div style={{ fontFamily: '"Inter Tight"', fontWeight: 900, fontSize: 84, letterSpacing: "-0.04em", color: spec.colors.light }}>{e.center}</div>
+      </div>
+      {e.sub ? <div style={{ position: "absolute", left: 0, width: W, top: cy + 110, textAlign: "center", fontFamily: '"Cormorant Garamond"', fontStyle: "italic", fontWeight: 700, fontSize: 96, color: spec.colors.light, clipPath: `inset(-30% ${(1 - subK) * 100}% -30% 0)` }}>{e.sub}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+type Cap = Spec["captions"][number];
+const BottomShade: React.FC<{ o: number }> = ({ o }) => (
+  <div style={{ position: "absolute", left: 0, top: H * 0.45, width: W, height: H * 0.55, opacity: o, background: "linear-gradient(0deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.5) 35%, rgba(0,0,0,0.18) 70%, rgba(0,0,0,0) 100%)" }} />
+);
+const WordCaption: React.FC<{ c: Cap; t: number; spec: Spec }> = ({ c, t, spec }) => {
+  const ws = c.words!;
+  const lines = c.breakAt !== undefined ? [ws.slice(0, c.breakAt), ws.slice(c.breakAt)] : [ws];
+  const longest = Math.max(...lines.map((ln) => ln.reduce((a, w) => a + w.text.length + 1, -1)));
+  const fs = Math.min(66, 800 / (longest * 0.6));
+  const out = smooth((c.end - t) / 0.12);
+  let wi = 0;
+  return (
+    <div style={{ position: "absolute", left: 478 - 430, width: 860, top: c.y - 100, height: 200, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", opacity: out }}>
+      {lines.map((ln, li) => (
+        <div key={li} style={{ display: "flex", gap: fs * 0.42, fontFamily: spec.fonts.display, fontWeight: 800, fontSize: fs, lineHeight: 1.22, color: spec.colors.light, textShadow: "0 3px 16px rgba(0,0,0,0.55)", whiteSpace: "nowrap" }}>
+          {ln.map((w) => {
+            const idx = wi++;
+            const k = ease((t - w.at) / 0.2);
+            const pop = w.accent ? 1 + 0.12 * Math.sin(clamp01((t - w.at) / 0.35) * Math.PI) : 1;
+            return (
+              <span key={idx} style={{ position: "relative", display: "inline-block", opacity: k, transform: `translateY(${(1 - k) * 16}px) scale(${pop})` }}>
+                {w.accent ? <span style={{ position: "absolute", left: -6, right: -6, top: "10%", bottom: "4%", borderRadius: 12, background: spec.colors.accent, transform: `scaleX(${ease((t - w.at - 0.05) / 0.25)})`, transformOrigin: "left center", zIndex: -1 }} /> : null}
+                <span style={{ position: "relative" }}>{w.text}</span>
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 // ---------------- main ----------------
 export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides }) => {
   useFonts(spec);
@@ -448,6 +558,10 @@ export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides })
   const splits = spec.effects.filter((e): e is Extract<Effect, { type: "split" }> => e.type === "split" && near(e));
   const mono = spec.effects.some((e) => (e.type === "mono" || (e.type === "poster" && e.bg === "mono")) && active(e));
   const cap = spec.captions.find((c) => t >= c.start && t < c.end);
+  const tags = spec.effects.filter((e): e is TagE => e.type === "tag" && active(e));
+  const gathers = spec.effects.filter((e): e is Extract<Effect, { type: "gather" }> => e.type === "gather" && active(e));
+  const wordCaps = spec.captions.some((c) => c.words);
+  const capSpan = wordCaps ? spec.captions.reduce((a, c) => ({ a: Math.min(a.a, c.start), b: Math.max(a.b, c.end) }), { a: 1e9, b: 0 }) : null;
   const mSrc = matteSrc(spec, idx);
   const camT = `translateY(${splitShift(spec.effects, t)}px) scale(${z.zoom})`;
   const camStyle: React.CSSProperties = { transformOrigin: `${ox}px ${oy}px`, transform: camT, filter: mono ? "grayscale(1) contrast(1.08)" : undefined };
@@ -470,8 +584,11 @@ export const Showcase: React.FC<Props> = ({ spec, matteFrames, sfxDir, guides })
       {over.map((e, i) =>
         e.type === "label" ? <Label key={i} e={e} t={t} spec={spec} /> : e.type === "schema" ? <Schema key={i} e={e} t={t} spec={spec} /> : e.type === "timeline" ? <Timeline key={i} e={e} t={t} spec={spec} /> : e.type === "plate" ? <Plate key={i} e={e} t={t} spec={spec} /> : e.type === "comment" ? <Comment key={i} e={e} t={t} spec={spec} /> : null,
       )}
+      {tags.map((e, i) => <Tag key={`tg${i}`} e={e} t={t} spec={spec} cam={{ zoom: z.zoom, ox, oy }} />)}
+      {gathers.map((e, i) => <Gather key={`g${i}`} e={e} t={t} spec={spec} />)}
       {transitions.map((e, i) => <Transition key={`tr${i}`} e={e} t={t} />)}
-      {cap ? (
+      {capSpan ? <BottomShade o={Math.min(ease((t - capSpan.a + 0.2) / 0.3), smooth((capSpan.b + 0.2 - t) / 0.3))} /> : null}
+      {cap && cap.words ? <WordCaption c={cap} t={t} spec={spec} /> : cap ? (
         <>
           <Shade y={cap.y} o={Math.min(ease((t - cap.start) / 0.12), 1)} />
           <div style={{ position: "absolute", left: 478 - 400, width: 800, top: cap.y - 80, height: 160, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: spec.fonts.text, fontWeight: 600, fontSize: 56, lineHeight: 1.15, color: spec.colors.light, textShadow: "0 3px 14px rgba(0,0,0,0.55)" }}>{cap.text}</div>

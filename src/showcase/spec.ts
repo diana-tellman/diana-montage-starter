@@ -59,6 +59,24 @@ export const EffectSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("split"), start: T, end: T, panel: z.number().default(0.45) }),
   /** Black-and-white video for a moment (punch accent / poster with mono background). */
   z.object({ type: z.literal("mono"), start: T, end: T }),
+  /**
+   * Short note beside the head that follows the face (face tracking, track from work/faces.json, output px).
+   * side = which side of the face; never on the face. Drawn in camera space (follows zoom).
+   */
+  z.object({
+    type: z.literal("tag"), start: T, end: T, text: z.string(), num: z.string().optional(),
+    icon: z.enum(["layers", "person", "contour", "cc", "T", "chart", "wave", "cut", "frame", "play"]).optional(),
+    side: z.enum(["left", "right"]).default("right"), gap: Px.default(70), dy: Px.default(0),
+    track: z.array(z.object({ t: T, x0: Px, x1: Px, cy: Px })).min(1),
+  }),
+  /**
+   * Full-screen explainer: graphite card, icon tiles pop in on their words, a centre badge appears at centerAt,
+   * at mergeAt the tiles fly into the badge (unite), then `sub` writes under it. Voice continues.
+   */
+  z.object({
+    type: z.literal("gather"), start: T, end: T, centerAt: T, mergeAt: T, center: z.string(), sub: z.string().optional(), subAt: T.optional(),
+    items: z.array(z.object({ icon: z.enum(["layers", "person", "contour", "cc", "T", "chart", "wave", "cut", "frame", "play"]), label: z.string(), at: T })).min(2).max(8),
+  }),
   /** Comment field: opens at start, `typed` is typed from typeAt (one char per `charDur`), CTA line above it. */
   z.object({ type: z.literal("comment"), start: T, end: T, y: Px, typeAt: T, typed: z.string(), charDur: z.number().default(0.07), cta: z.string(), ctaAccent: z.string(), ctaAt: T }),
 ]);
@@ -82,7 +100,13 @@ export const ShowcaseSchema = z.object({
   zoom: z.array(ZoomKeySchema),
   effects: z.array(EffectSchema),
   /** Plain captions (only where no on-screen phrase already says the same). */
-  captions: z.array(z.object({ start: T, end: T, text: z.string(), y: Px.default(1330) })),
+  captions: z.array(z.object({
+    start: T, end: T, text: z.string(), y: Px.default(1330),
+    /** Word-timed caption: each word appears on its spoken time; accent words get the accent plate. */
+    words: z.array(z.object({ text: z.string(), at: T, accent: z.boolean().optional() })).optional(),
+    /** Index of the first word of the 2nd line. */
+    breakAt: z.number().int().optional(),
+  })),
   sfx: z.array(z.object({ t: T, kind: z.string(), gain: z.number().min(0).max(0.5) })),
   /** Storyboard rows for the user (shot list), written by Claude alongside the effects. */
   shots: z.array(z.object({ start: T, end: T, screen: z.string(), spoken: z.string(), text: z.string(), inside: z.string(), transition: z.string(), keyT: T })),
